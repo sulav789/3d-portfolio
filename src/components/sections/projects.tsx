@@ -1,5 +1,6 @@
 "use client";
-import React, { useState } from "react";
+
+import React from "react";
 import {
   ResponsiveDialog,
   ResponsiveDialogContent,
@@ -13,56 +14,74 @@ import { motion } from "motion/react";
 
 import projects, { Project } from "@/data/projects";
 import { SectionHeader } from "./section-header";
-
 import SectionWrapper from "../ui/section-wrapper";
-import ScrollingPreview from "../scrolling-preview";
+import { Badge } from "../ui/badge";
 
 const ProjectsSection = () => {
   return (
-    <SectionWrapper id="projects" className="max-w-7xl mx-auto md:min-h-[130vh] px-4">
-      <SectionHeader id="projects" title="Projects" />
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        {projects.map((project) => (
-          <ProjectCard key={project.id} project={project} />
-        ))}
+    <SectionWrapper
+      id="projects"
+      className="relative w-full px-4 py-24 bg-background/75 backdrop-blur-[2px]"
+    >
+      <div className="max-w-7xl mx-auto md:min-h-[110vh] relative z-10">
+        <SectionHeader
+          id="projects"
+          title="Projects"
+          desc="Selected apps and prototypes I built."
+          className="static mb-14 mt-0"
+        />
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          {projects.map((project) => (
+            <ProjectCard key={project.id} project={project} />
+          ))}
+        </div>
       </div>
     </SectionWrapper>
   );
 };
 
 const ProjectCard = ({ project }: { project: Project }) => {
-  const [isHovered, setIsHovered] = useState(false);
+  const allSkills = [...project.skills.frontend, ...project.skills.backend];
 
   return (
-    <div className="flex items-center justify-center">
+    <div className="flex items-stretch justify-center">
       <ResponsiveDialog>
-        <ResponsiveDialogTrigger className="bg-transparent flex justify-center w-full">
-          <div
-            className="group relative w-full max-w-[400px] h-auto rounded-lg overflow-hidden ring-1 ring-white/5"
-            style={{ aspectRatio: "3/2" }}
-            onMouseEnter={() => setIsHovered(true)}
-            onMouseLeave={() => setIsHovered(false)}
-            onFocus={() => setIsHovered(true)}
-            onBlur={() => setIsHovered(false)}
-          >
-            {/* `src` can be any aspect ratio (tall pages pan, normal ones fit);
-                the wallpaper is an optional /assets/backgrounds/<id>.jpg. */}
-            <ScrollingPreview
-              src={project.src}
-              alt={project.title}
-              bg={`/assets/backgrounds/${project.id}.jpg`}
-              isHovered={isHovered}
-            />
-            <div className="absolute w-full h-24 bottom-0 left-0 bg-gradient-to-t from-background via-background/80 to-transparent pointer-events-none z-10">
-              <div className="flex flex-col h-full items-start justify-end p-4">
-                <div className="text-lg text-left [text-shadow:0_1px_4px_rgba(0,0,0,0.6)]">
-                  {project.title}
-                </div>
-                <div className="text-xs bg-primary text-primary-foreground rounded-lg w-fit px-2">
+        <ResponsiveDialogTrigger className="bg-transparent flex justify-center w-full text-left">
+          <div className="group relative flex flex-col justify-between w-full max-w-[420px] min-h-[240px] rounded-xl border border-border/70 bg-card/60 backdrop-blur-md p-6 transition-all duration-300 hover:-translate-y-1 hover:border-primary/40 hover:bg-card/80">
+            <div className="space-y-3">
+              <div className="flex items-center justify-between gap-2">
+                <Badge
+                  variant={project.flagship ? "default" : "secondary"}
+                  className="text-[11px] font-mono"
+                >
                   {project.category}
-                </div>
+                </Badge>
+                {(project.live || project.github) && (
+                  <ArrowUpRight className="w-4 h-4 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-foreground" />
+                )}
               </div>
+
+              <h3 className="font-display text-xl font-bold tracking-tight text-foreground">
+                {project.title}
+              </h3>
+
+              <p className="text-sm text-muted-foreground leading-relaxed">
+                {project.summary}
+              </p>
             </div>
+
+            {allSkills.length > 0 && (
+              <div className="mt-5 flex flex-wrap gap-1.5">
+                {allSkills.map((skill) => (
+                  <span
+                    key={skill.title}
+                    className="rounded-md border border-border/60 bg-secondary/40 px-2 py-0.5 font-mono text-[11px] text-muted-foreground"
+                  >
+                    {skill.title}
+                  </span>
+                ))}
+              </div>
+            )}
           </div>
         </ResponsiveDialogTrigger>
 
@@ -79,7 +98,7 @@ const ProjectCard = ({ project }: { project: Project }) => {
                 </span>
               </div>
               <div className="shrink-0 flex items-center gap-4">
-                {project.github && project.github !== "#" && (
+                {project.github && (
                   <Link
                     href={project.github}
                     target="_blank"
@@ -88,7 +107,7 @@ const ProjectCard = ({ project }: { project: Project }) => {
                     Source
                   </Link>
                 )}
-                {project.live && project.live !== "#" && (
+                {project.live && (
                   <Link href={project.live} target="_blank">
                     <button className="group flex items-center gap-2 bg-primary text-primary-foreground text-sm font-medium px-4 py-1.5 rounded-full hover:bg-primary/80 transition-colors">
                       Visit
@@ -103,33 +122,36 @@ const ProjectCard = ({ project }: { project: Project }) => {
           {/* Scrollable content */}
           <ScrollArea className="flex-1" type="always" data-lenis-prevent>
             <div className="px-8 py-8">
-              {/* Tech stack */}
-              <motion.div
-                initial={{ opacity: 0, y: 12 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.4, delay: 0.1 }}
-                className="flex flex-col md:flex-row gap-6 md:gap-10 mb-10"
-              >
-                {project.skills.frontend?.length > 0 && (
-                  <div className="flex flex-col items-center md:items-start gap-2">
-                    <span className="text-[10px] uppercase tracking-[0.2em] text-muted-foreground font-medium">
-                      Frontend
-                    </span>
-                    <FloatingDock items={project.skills.frontend} />
-                  </div>
-                )}
-                {project.skills.backend?.length > 0 && (
-                  <div className="flex flex-col items-center md:items-start gap-2">
-                    <span className="text-[10px] uppercase tracking-[0.2em] text-muted-foreground font-medium">
-                      Backend
-                    </span>
-                    <FloatingDock items={project.skills.backend} />
-                  </div>
-                )}
-              </motion.div>
+              {(project.skills.frontend?.length > 0 ||
+                project.skills.backend?.length > 0) && (
+                <>
+                  <motion.div
+                    initial={{ opacity: 0, y: 12 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.4, delay: 0.1 }}
+                    className="flex flex-col md:flex-row gap-6 md:gap-10 mb-10"
+                  >
+                    {project.skills.frontend?.length > 0 && (
+                      <div className="flex flex-col items-center md:items-start gap-2">
+                        <span className="text-[10px] uppercase tracking-[0.2em] text-muted-foreground font-medium">
+                          Frontend
+                        </span>
+                        <FloatingDock items={project.skills.frontend} />
+                      </div>
+                    )}
+                    {project.skills.backend?.length > 0 && (
+                      <div className="flex flex-col items-center md:items-start gap-2">
+                        <span className="text-[10px] uppercase tracking-[0.2em] text-muted-foreground font-medium">
+                          Backend / Data
+                        </span>
+                        <FloatingDock items={project.skills.backend} />
+                      </div>
+                    )}
+                  </motion.div>
 
-              {/* Divider */}
-              <div className="h-px bg-gradient-to-r from-transparent via-border to-transparent mb-10" />
+                  <div className="h-px bg-gradient-to-r from-transparent via-border to-transparent mb-10" />
+                </>
+              )}
 
               {/* Project content */}
               <motion.div
@@ -141,7 +163,6 @@ const ProjectCard = ({ project }: { project: Project }) => {
               </motion.div>
             </div>
           </ScrollArea>
-
         </ResponsiveDialogContent>
       </ResponsiveDialog>
     </div>

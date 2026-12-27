@@ -2,16 +2,16 @@ import { cn } from "@/lib/utils";
 import Link from "next/link";
 import React from "react";
 import { Button } from "../ui/button";
-import { File, Github, Linkedin } from "lucide-react";
 import {
   Tooltip,
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { usePreloader } from "../preloader";
-import { BlurIn, BoxReveal } from "../reveal-animations";
+import { BlurIn } from "../reveal-animations";
 import ScrollDownIcon from "../scroll-down-icon";
-import { SiGithub, SiLinkedin, SiX } from "react-icons/si";
+import { SiGithub, SiInstagram, SiX } from "react-icons/si";
+import { Mail } from "lucide-react";
 import { config } from "@/data/config";
 
 import SectionWrapper from "../ui/section-wrapper";
@@ -20,12 +20,6 @@ import SectionWrapper from "../ui/section-wrapper";
 // then swap to the animated wrappers at the same moment they used to mount
 const Blur = ({ animate, delay, children }: { animate: boolean; delay: number; children: React.ReactNode }) =>
   animate ? <BlurIn delay={delay}>{children}</BlurIn> : <div>{children}</div>;
-const Box = ({ animate, delay, children }: { animate: boolean; delay: number; children: React.JSX.Element }) =>
-  animate ? (
-    <BoxReveal delay={delay} width="100%">{children}</BoxReveal>
-  ) : (
-    <div style={{ width: "100%" }}>{children}</div>
-  );
 
 const HeroSection = () => {
   const { isLoading } = usePreloader();
@@ -91,61 +85,43 @@ const HeroSection = () => {
               </Blur>
             </div>
             <div className="mt-8 flex flex-col gap-3 w-fit">
-              <Link
-                href={
-                  "https://drive.google.com/file/d/1MTSsUA8V7Po2AsNXT8kZ5sLOpzC8l7qm/view?usp=sharing"
-                }
-                target="_blank"
-                className="flex-1"
-              >
-                <Box animate={!isLoading} delay={2}>
-                  <Button className="flex items-center gap-2 w-full">
-                    <File size={24} />
-                    <p>Resume</p>
-                  </Button>
-                </Box>
-              </Link>
-              <div className="md:self-start flex gap-3">
-                <Tooltip delayDuration={300}>
-                  <TooltipTrigger asChild>
-                    <Link href={"#contact"}>
-                      <Button
-                        variant={"outline"}
-                        className="block w-full overflow-hidden"
-                      >
-                        Hire Me
-                      </Button>
-                    </Link>
-                  </TooltipTrigger>
-                  <TooltipContent side="bottom">
-                    <p>pls 🥹 🙏</p>
-                  </TooltipContent>
-                </Tooltip>
-                <div className="flex items-center h-full gap-2">
-                  <Link
-                    href={config.social.twitter}
-                    target="_blank"
+              <div className="md:self-start flex flex-wrap items-center gap-3">
+                <a href={`mailto:${config.email}`}>
+                  <Button
+                    variant={"outline"}
+                    className="flex items-center gap-2"
                   >
-                    <Button variant={"outline"}>
-                      <SiX size={24} />
-                    </Button>
-                  </Link>
+                    <Mail size={18} />
+                    Email Me
+                  </Button>
+                </a>
+                <div className="flex items-center h-full gap-2">
                   <Link
                     href={config.social.github}
                     target="_blank"
                     className="cursor-can-hover"
+                    aria-label="GitHub"
                   >
                     <Button variant={"outline"}>
                       <SiGithub size={24} />
                     </Button>
                   </Link>
                   <Link
-                    href={config.social.linkedin}
+                    href={config.social.instagram}
                     target="_blank"
-                    className="cursor-can-hover"
+                    aria-label="Instagram"
                   >
                     <Button variant={"outline"}>
-                      <SiLinkedin size={24} />
+                      <SiInstagram size={24} />
+                    </Button>
+                  </Link>
+                  <Link
+                    href={config.social.twitter}
+                    target="_blank"
+                    aria-label="X"
+                  >
+                    <Button variant={"outline"}>
+                      <SiX size={24} />
                     </Button>
                   </Link>
                 </div>

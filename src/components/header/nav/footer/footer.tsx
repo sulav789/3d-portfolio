@@ -13,7 +13,6 @@ export default function Footer() {
           animate="enter"
           exit="exit"
         >
-          {/* space */}
           <span>Inspired by:</span> Studio Lumio
         </motion.li>
       </ul>
@@ -25,38 +24,7 @@ export default function Footer() {
           animate="enter"
           exit="exit"
         >
-          <span>Typography:</span> Inter
-        </motion.li>
-      </ul>
-      <ul>
-        <motion.li
-          custom={[0.3, 0]}
-          variants={translate}
-          initial="initial"
-          animate="enter"
-          exit="exit"
-        >
-          <span>Images:</span> Unsplash
-        </motion.li>
-      </ul>
-      <ul>
-        <motion.li
-          custom={[0.3, 0]}
-          variants={translate}
-          initial="initial"
-          animate="enter"
-          exit="exit"
-        >
-          Blog
-        </motion.li>
-        <motion.li
-          custom={[0.3, 0]}
-          variants={translate}
-          initial="initial"
-          animate="enter"
-          exit="exit"
-        >
-          Newsletter
+          <span>Template:</span> Naresh-Khatri/3d-portfolio
         </motion.li>
       </ul>
     </div>
