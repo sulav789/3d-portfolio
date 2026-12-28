@@ -34,28 +34,33 @@ const ScrollingPreview = ({
 }) => {
   const { reducedMotion: reduceMotion } = usePerfProfile();
   const viewportRef = useRef<HTMLDivElement>(null);
+  const imgRef = useRef<HTMLImageElement>(null);
   const [scrollPx, setScrollPx] = useState(0);
   const [bgReady, setBgReady] = useState(false);
 
+  const computeScroll = () => {
+    const vp = viewportRef.current;
+    const img = imgRef.current;
+    if (!vp || !img || !img.naturalWidth) return;
+    const ratio = img.naturalHeight / img.naturalWidth;
+    const displayedHeight = vp.clientWidth * ratio;
+    const overflow = displayedHeight - vp.clientHeight;
+    // Only pages meaningfully taller than the frame pan; the rest go "cover".
+    setScrollPx(overflow > vp.clientHeight * MIN_SCROLL_OVERFLOW ? overflow : 0);
+  };
+
   useEffect(() => {
-    let cancelled = false;
-    const img = new window.Image();
-    const compute = () => {
-      const vp = viewportRef.current;
-      if (cancelled || !vp || !img.naturalWidth) return;
-      const ratio = img.naturalHeight / img.naturalWidth;
-      const displayedHeight = vp.clientWidth * ratio; // height at bg-size "100% auto"
-      const overflow = displayedHeight - vp.clientHeight;
-      // Only pages meaningfully taller than the frame pan; the rest go "cover".
-      setScrollPx(overflow > vp.clientHeight * MIN_SCROLL_OVERFLOW ? overflow : 0);
-    };
-    img.onload = compute;
-    img.src = src;
-    if (img.complete) compute();
-    window.addEventListener("resize", compute);
+    computeScroll();
+    const vp = viewportRef.current;
+    const observer =
+      typeof ResizeObserver !== "undefined" && vp
+        ? new ResizeObserver(computeScroll)
+        : null;
+    if (observer && vp) observer.observe(vp);
+    window.addEventListener("resize", computeScroll);
     return () => {
-      cancelled = true;
-      window.removeEventListener("resize", compute);
+      observer?.disconnect();
+      window.removeEventListener("resize", computeScroll);
     };
   }, [src]);
 
@@ -116,23 +121,29 @@ const ScrollingPreview = ({
           border: "1px solid rgba(255,255,255,0.18)",
         }}
       >
-        <motion.div
-          style={{
-            position: "absolute",
-            inset: 0,
-            backgroundImage: `url("${src}")`,
-            // Tall pages fill width and pan; normal images cover the frame.
-            backgroundSize: scrolls ? "100% auto" : "cover",
-            backgroundRepeat: "no-repeat",
-            backgroundPosition: scrolls ? "50% 0%" : "center",
-          }}
-          animate={
-            animate
+        <motion.img
+          ref={imgRef}
+          src={src}
+          alt=""
+          draggable={false}
+          onLoad={computeScroll}
+          style={
+            scrolls
               ? {
-                  backgroundPosition: isHovered ? "50% 100%" : "50% 0%",
+                  width: "100%",
+                  height: "auto",
+                  display: "block",
+                  willChange: "transform",
                 }
-              : { backgroundPosition: scrolls ? "50% 0%" : "center" }
+              : {
+                  width: "100%",
+                  height: "100%",
+                  objectFit: "cover",
+                  objectPosition: "center",
+                  display: "block",
+                }
           }
+          animate={{ y: animate && isHovered ? -scrollPx : 0 }}
           transition={
             animate
               ? {
