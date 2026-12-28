@@ -107,6 +107,8 @@ export type Project = {
   category: string;
   title: string;
   summary: string;
+  src?: string;
+  bg: string;
   flagship?: boolean;
   live?: string;
   github?: string;
@@ -122,6 +124,9 @@ const projects: Project[] = [
     id: "nebprep",
     category: "Flagship · Web App",
     title: "NEBPrep",
+    src: "/assets/projects-screenshots/nebprep.jpg",
+    bg: "/assets/backgrounds/nebprep.jpg",
+    live: "https://nebprep.vercel.app/",
     flagship: true,
     summary:
       "Exam question generator for NEB students with a self-curated bank of 10,000+ past questions.",
@@ -140,6 +145,7 @@ const projects: Project[] = [
           Exam question generator for NEB students with a self-curated bank of
           10,000+ past questions.
         </TypographyP>
+        <ProjectsLinks live="https://nebprep.vercel.app/" />
         <TypographyH3 className="my-4 mt-8">Features</TypographyH3>
         <ul className="list-disc ml-6 space-y-2 font-mono text-sm text-muted-foreground">
           <li>Physics, Chemistry, Biology, and Computer Science.</li>
@@ -156,6 +162,8 @@ const projects: Project[] = [
     id: "restaurant-pos",
     category: "Windows & Android",
     title: "Restaurant POS",
+    src: "/assets/projects-screenshots/restaurant-pos.png",
+    bg: "/assets/backgrounds/restaurant-pos.jpg",
     summary:
       "Offline point of sale for restaurants, cafes and bakeries in Nepal.",
     github: "https://github.com/sulav789/Restaurant-POS-and-Management-System",
@@ -198,8 +206,10 @@ const projects: Project[] = [
     id: "restaurant-pos-web",
     category: "Product Website",
     title: "Restaurant POS Landing Page",
+    src: "/assets/projects-screenshots/restopos-landing.jpg",
+    bg: "/assets/backgrounds/restopos-landing.jpg",
     summary: "Product website for the POS app.",
-    live: "https://restoposweb.vercel.app",
+    live: "https://restoposweb.vercel.app/",
     github: "https://github.com/sulav789/restoposweb",
     skills: {
       frontend: [
@@ -221,7 +231,7 @@ const projects: Project[] = [
           API.
         </TypographyP>
         <ProjectsLinks
-          live="https://restoposweb.vercel.app"
+          live="https://restoposweb.vercel.app/"
           repo="https://github.com/sulav789/restoposweb"
         />
       </div>
@@ -231,9 +241,11 @@ const projects: Project[] = [
     id: "bimasathi",
     category: "Android & Web",
     title: "BimaSathi",
+    src: "/assets/projects-screenshots/bimasathi.jpg",
+    bg: "/assets/backgrounds/bimasathi.jpg",
     summary:
       "Keeps an insurance agent's clients and premiums on their own device.",
-    live: "https://bimaasathi.vercel.app",
+    live: "https://bimaasathi.vercel.app/",
     github: "https://github.com/sulav789/BimaSaathi",
     skills: {
       frontend: [
@@ -251,7 +263,7 @@ const projects: Project[] = [
           device.
         </TypographyP>
         <ProjectsLinks
-          live="https://bimaasathi.vercel.app"
+          live="https://bimaasathi.vercel.app/"
           repo="https://github.com/sulav789/BimaSaathi"
         />
         <TypographyH3 className="my-4 mt-8">Features</TypographyH3>
@@ -273,6 +285,7 @@ const projects: Project[] = [
     id: "vestra",
     category: "Android Prototype",
     title: "VESTRA",
+    bg: "/assets/backgrounds/vestra.jpg",
     summary: "Offline digital wardrobe and 2D dressing studio for Android.",
     github:
       "https://github.com/sulav789/VESTRA-Your-Wardrobe.-Your-World-Prototype-",

@@ -1,6 +1,6 @@
 "use client";
 
-import React from "react";
+import React, { useState } from "react";
 import {
   ResponsiveDialog,
   ResponsiveDialogContent,
@@ -15,7 +15,7 @@ import { motion } from "motion/react";
 import projects, { Project } from "@/data/projects";
 import { SectionHeader } from "./section-header";
 import SectionWrapper from "../ui/section-wrapper";
-import { Badge } from "../ui/badge";
+import ScrollingPreview from "../scrolling-preview";
 
 const ProjectsSection = () => {
   return (
@@ -30,7 +30,7 @@ const ProjectsSection = () => {
           desc="Selected apps and prototypes I built."
           className="static mb-14 mt-0"
         />
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           {projects.map((project) => (
             <ProjectCard key={project.id} project={project} />
           ))}
@@ -41,47 +41,75 @@ const ProjectsSection = () => {
 };
 
 const ProjectCard = ({ project }: { project: Project }) => {
-  const allSkills = [...project.skills.frontend, ...project.skills.backend];
+  const [isHovered, setIsHovered] = useState(false);
 
   return (
-    <div className="flex items-stretch justify-center">
+    <div className="flex items-center justify-center">
       <ResponsiveDialog>
-        <ResponsiveDialogTrigger className="bg-transparent flex justify-center w-full text-left">
-          <div className="group relative flex flex-col justify-between w-full max-w-[420px] min-h-[240px] rounded-xl border border-border/70 bg-card/60 backdrop-blur-md p-6 transition-all duration-300 hover:-translate-y-1 hover:border-primary/40 hover:bg-card/80">
-            <div className="space-y-3">
-              <div className="flex items-center justify-between gap-2">
-                <Badge
-                  variant={project.flagship ? "default" : "secondary"}
-                  className="text-[11px] font-mono"
+        <ResponsiveDialogTrigger className="bg-transparent flex justify-center w-full">
+          <div
+            className="group relative w-full max-w-[400px] h-auto rounded-lg overflow-hidden ring-1 ring-white/5"
+            style={{ aspectRatio: "3/2" }}
+            onMouseEnter={() => setIsHovered(true)}
+            onMouseLeave={() => setIsHovered(false)}
+            onFocus={() => setIsHovered(true)}
+            onBlur={() => setIsHovered(false)}
+          >
+            {project.src ? (
+              <ScrollingPreview
+                src={project.src}
+                alt={project.title}
+                bg={project.bg}
+                isHovered={isHovered}
+              />
+            ) : (
+              <div
+                className="pointer-events-none absolute inset-0"
+                aria-label={project.title}
+              >
+                <div
+                  style={{
+                    position: "absolute",
+                    inset: 0,
+                    backgroundColor: "#0f172a",
+                    backgroundImage: `url("${project.bg}")`,
+                    backgroundSize: "cover",
+                    backgroundPosition: "center",
+                  }}
+                />
+                <div
+                  style={{
+                    position: "absolute",
+                    left: 22,
+                    right: 22,
+                    top: 20,
+                    bottom: 0,
+                    overflow: "hidden",
+                    borderRadius: 10,
+                    boxShadow:
+                      "0 24px 50px -12px rgba(8,20,55,0.55), 0 8px 18px -8px rgba(8,20,55,0.45)",
+                    border: "1px solid rgba(255,255,255,0.18)",
+                    background: "linear-gradient(135deg, #1e293b, #0f172a)",
+                  }}
+                  className="flex items-center justify-center px-6 text-center"
                 >
-                  {project.category}
-                </Badge>
-                {(project.live || project.github) && (
-                  <ArrowUpRight className="w-4 h-4 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-foreground" />
-                )}
-              </div>
-
-              <h3 className="font-display text-xl font-bold tracking-tight text-foreground">
-                {project.title}
-              </h3>
-
-              <p className="text-sm text-muted-foreground leading-relaxed">
-                {project.summary}
-              </p>
-            </div>
-
-            {allSkills.length > 0 && (
-              <div className="mt-5 flex flex-wrap gap-1.5">
-                {allSkills.map((skill) => (
-                  <span
-                    key={skill.title}
-                    className="rounded-md border border-border/60 bg-secondary/40 px-2 py-0.5 font-mono text-[11px] text-muted-foreground"
-                  >
-                    {skill.title}
+                  <span className="rounded-full border border-white/15 bg-white/5 px-4 py-1.5 font-mono text-xs text-zinc-300">
+                    Still a prototype
                   </span>
-                ))}
+                </div>
               </div>
             )}
+
+            <div className="absolute w-full h-24 bottom-0 left-0 bg-gradient-to-t from-background via-background/80 to-transparent pointer-events-none z-10">
+              <div className="flex flex-col h-full items-start justify-end p-4">
+                <div className="text-lg text-left [text-shadow:0_1px_4px_rgba(0,0,0,0.6)]">
+                  {project.title}
+                </div>
+                <div className="text-xs bg-primary text-primary-foreground rounded-lg w-fit px-2">
+                  {project.category}
+                </div>
+              </div>
+            </div>
           </div>
         </ResponsiveDialogTrigger>
 
